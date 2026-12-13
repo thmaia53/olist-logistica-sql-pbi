@@ -5,7 +5,7 @@
 CREATE OR ALTER VIEW vw_entregas AS
 
 WITH review_unica AS (
-    -- Uma avaliação por pedido: a mais recente (547 pedidos têm mais de uma)
+    -- Somente a avaliação mais recente
     SELECT
         order_id,
         review_score,
@@ -17,7 +17,7 @@ WITH review_unica AS (
 ),
 
 categoria_principal AS (
-    -- Uma categoria por pedido × vendedor: a do item mais caro
+    -- Uma categoria por pedido × vendedor a do item mais caro
     SELECT
         oi.order_id,
         oi.seller_id,
@@ -34,7 +34,7 @@ categoria_principal AS (
 ),
 
 itens_vendedor AS (
-    -- Grão pedido × vendedor
+    -- Granularidade pedido × vendedor
     SELECT
         order_id,
         seller_id,
@@ -67,7 +67,7 @@ SELECT
     o.order_delivered_customer_date AS dt_entrega,
     o.order_estimated_delivery_date AS dt_prevista,
 
-    -- Tempos (em dias)
+    -- Prazos em dias
     DATEDIFF (DAY, o.order_purchase_timestamp, o.order_estimated_delivery_date) AS prazo_prometido_dias,
     DATEDIFF (DAY, o.order_purchase_timestamp, o.order_delivered_carrier_date) AS tempo_despacho_dias,
     DATEDIFF (DAY, o.order_delivered_carrier_date, o.order_delivered_customer_date) AS tempo_transporte_dias,
